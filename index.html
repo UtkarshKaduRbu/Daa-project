@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Navigation Path Finder</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h1>Campus Navigator</h1>
+                </div>
+                <div class="controls">
+                    <button id="selectStartBtn" class="btn btn-primary">
+                        <i class="fas fa-map-pin"></i>
+                        Select Start
+                    </button>
+                    <button id="selectEndBtn" class="btn btn-secondary">
+                        <i class="fas fa-flag-checkered"></i>
+                        Select End
+                    </button>
+                    <button id="findPathBtn" class="btn btn-success" disabled>
+                        <i class="fas fa-route"></i>
+                        Find Path
+                    </button>
+                    <button id="resetBtn" class="btn btn-warning">
+                        <i class="fas fa-undo"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-info-circle"></i> Selection Status</h3>
+                    <div class="selection-status">
+                        <div class="status-item">
+                            <span class="status-label">Start Point:</span>
+                            <span id="startStatus" class="status-value">Not Selected</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">End Point:</span>
+                            <span id="endStatus" class="status-value">Not Selected</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Ready to Find Path:</span>
+                            <span id="readyStatus" class="status-value">❌</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-map-pin"></i> Campus Locations</h3>
+                    <div class="location-list">
+                        <div class="location-item" data-location="main-gate">
+                            <i class="fas fa-door-open"></i>
+                            <span>Main Gate</span>
+                        </div>
+                        <div class="location-item" data-location="library">
+                            <i class="fas fa-book"></i>
+                            <span>Library</span>
+                        </div>
+                        <div class="location-item" data-location="cafeteria">
+                            <i class="fas fa-utensils"></i>
+                            <span>Cafeteria</span>
+                        </div>
+                        <div class="location-item" data-location="gym">
+                            <i class="fas fa-dumbbell"></i>
+                            <span>Gymnasium</span>
+                        </div>
+                        <div class="location-item" data-location="lab">
+                            <i class="fas fa-flask"></i>
+                            <span>Computer Lab</span>
+                        </div>
+                        <div class="location-item" data-location="auditorium">
+                            <i class="fas fa-microphone"></i>
+                            <span>Auditorium</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <div class="settings">
+                        <div class="setting-item">
+                            <label for="animationSpeed">Animation Speed</label>
+                            <input type="range" id="animationSpeed" min="1" max="10" value="5">
+                        </div>
+                        <div class="setting-item">
+                            <label for="showAllPaths">Show All Paths</label>
+                            <input type="checkbox" id="showAllPaths">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-info-circle"></i> Path Info</h3>
+                    <div id="pathInfo" class="path-info">
+                        <div class="info-item">
+                            <span class="label">Total Paths:</span>
+                            <span id="totalPaths">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Shortest Path:</span>
+                            <span id="shortestPath">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Current Path:</span>
+                            <span id="currentPath">-</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Map Container -->
+            <div class="map-container">
+                <div class="map-header">
+                    <h2>Campus Map</h2>
+                    <div class="selection-instructions" id="selectionInstructions">
+                        <i class="fas fa-mouse-pointer"></i>
+                        <span>Click "Select Start" or "Select End" to begin, then click on the map</span>
+                    </div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color walkable"></div>
+                            <span>Walkable Path</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color blocked"></div>
+                            <span>Building/Obstacle</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color start"></div>
+                            <span>Start Point</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color end"></div>
+                            <span>End Point</span>
+                        </div>
+                    <div class="legend-item">
+                        <div class="legend-color path"></div>
+                        <span>Optimal Path</span>
+                    </div>
+                    <div class="legend-item shortest-path">
+                        <div class="legend-color path"></div>
+                        <span>⭐ Shortest Path</span>
+                    </div>
+                    </div>
+                </div>
+                
+                <div class="map-wrapper">
+                    <canvas id="campusMap" width="600" height="600"></canvas>
+                    <div id="pathAnimation" class="path-animation"></div>
+                </div>
+
+                <div class="map-controls">
+                    <button id="playAnimation" class="btn btn-success" disabled>
+                        <i class="fas fa-play"></i>
+                        Play Animation
+                    </button>
+                    <button id="pauseAnimation" class="btn btn-warning" disabled>
+                        <i class="fas fa-pause"></i>
+                        Pause
+                    </button>
+                    <button id="stopAnimation" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Finding optimal paths...</p>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div id="notification" class="notification">
+            <i class="fas fa-check-circle"></i>
+            <span id="notificationText"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
